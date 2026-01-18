@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Salas de Comunicación Local</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        h1 { color: #333; }
+        form { background: #f5f5f5; padding: 20px; border-radius: 8px; }
+        input[type="text"] { padding: 10px; width: 200px; margin-right: 10px; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #45a049; }
+    </style>
+</head>
+<body>
+    <h1>🎮 Sistema de Comunicación Local</h1>
+    <p>Conéctate con hasta 10 dispositivos en tu red local</p>
+    
+    <form action="/sala/general/" method="get">
+        <label><strong>Tu nombre:</strong></label><br>
+        <input type="text" name="usuario" placeholder="Ej: Juan, María, Carlos..." required>
+        <button type="submit">🚀 Entrar a la sala principal</button>
+    </form>
+    
+    <div style="margin-top: 30px; padding: 15px; background: #e8f4f8; border-radius: 8px;">
+        <h3>📱 Cómo conectar otros dispositivos:</h3>
+        <ol>
+            <li>Abre este mismo enlace en otros dispositivos (teléfonos, tablets, PCs)</li>
+            <li>Deben estar en la <strong>misma red WiFi</strong></li>
+            <li>Usa la IP: <strong id="ip-address">Cargando...</strong></li>
+        </ol>
+    </div>
+    
+    <script>
+        // Mostrar la IP local
+        fetch('/ip/')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('ip-address').textContent = data.ip + ':8000';
+            })
+            .catch(() => {
+                document.getElementById('ip-address').textContent = window.location.hostname + ':8000';
+            });
+    </script>
+</body>
+</html>
