@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Calabozos y Dragones - Sistema Local</title>
+    <meta charset="utf-8">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'MedievalSharp', cursive, 'Times New Roman', serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1542751371-adc38448a05e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            color: #f0e6d2;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .header {
+            background: rgba(139, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 3px solid #daa520;
+            box-shadow: 0 0 20px rgba(218, 165, 32, 0.5);
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin: 0;
+            color: #daa520;
+            text-shadow: 3px 3px 0 #000;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            color: #f0e6d2;
+            margin-top: 10px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .option-card {
+            background: rgba(26, 26, 26, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #8b0000;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .option-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(139, 0, 0, 0.5);
+            border-color: #daa520;
+        }
+        
+        .option-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .option-title {
+            font-size: 1.8rem;
+            color: #daa520;
+            margin-bottom: 15px;
+        }
+        
+        .option-desc {
+            color: #b8a07e;
+            line-height: 1.6;
+        }
+        
+        .form-container {
+            background: rgba(26, 26, 26, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #8b0000;
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #daa520;
+            font-size: 1.1rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 2px solid #8b0000;
+            border-radius: 8px;
+            color: #f0e6d2;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #8b0000, #b22222);
+            color: #f0e6d2;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            border: 2px solid #daa520;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: linear-gradient(135deg, #b22222, #8b0000);
+        }
+        
+        .ip-info {
+            background: rgba(139, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border: 1px solid #daa520;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐉 Calabozos & Dragones</h1>
+            <p class="tagline">Sistema de gestión para partidas locales</p>
+        </div>
+        
+        <div class="options">
+            <div class="option-card" onclick="mostrarFormulario('crear')">
+                <div class="option-icon">👑</div>
+                <div class="option-title">Crear Partida</div>
+                <div class="option-desc">
+                    Inicia una nueva aventura como Dungeon Master. 
+                    Controla el escenario, NPCs y maneja el combate.
+                </div>
+            </div>
+            
+            <div class="option-card" onclick="mostrarFormulario('unirse')">
+                <div class="option-icon">⚔️</div>
+                <div class="option-title">Unirse a Partida</div>
+                <div class="option-desc">
+                    Únete como jugador a una partida existente.
+                    Crea tu personaje y comienza la aventura.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Formulario para Crear Sala -->
+        <div id="form-crear" class="form-container" style="display: none;">
+            <h2 style="color: #daa520; text-align: center;">🎮 Crear Nueva Partida</h2>
+            <form action="{% url 'crear_sala_dnd' %}" method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="nombre_sala">Nombre de la Partida:</label>
+                    <input type="text" id="nombre_sala" name="nombre_sala" 
+                           placeholder="Ej: La Torre del Hechicero" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="descripcion">Descripción del Escenario:</label>
+                    <input type="text" id="descripcion" name="descripcion" 
+                           placeholder="Ej: Una mazmorra olvidada bajo las montañas...">
+                </div>
+                
+                <div class="form-group">
+                    <label for="usuario">Tu Nombre como Dungeon Master:</label>
+                    <input type="text" id="usuario" name="usuario" 
+                           placeholder="Ej: Gandalf" required>
+                </div>
+                
+                <button type="submit">🎭 Comenzar Aventura</button>
+            </form>
+        </div>
+        
+        <!-- Formulario para Unirse -->
+        <div id="form-unirse" class="form-container" style="display: none;">
+            <h2 style="color: #daa520; text-align: center;">🎲 Unirse a Partida</h2>
+            <form id="unirse-form">
+                <div class="form-group">
+                    <label for="sala_existente">Nombre de la Sala:</label>
+                    <input type="text" id="sala_existente" 
+                           placeholder="Ej: La Torre del Hechicero" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="nombre_jugador">Tu Nombre:</label>
+                    <input type="text" id="nombre_jugador" 
+                           placeholder="Ej: Aragorn" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="nombre_personaje">Nombre del Personaje:</label>
+                    <input type="text" id="nombre_personaje" 
+                           placeholder="Ej: Legolas (opcional)">
+                </div>
+                
+                <div class="form-group">
+                    <label for="clase_personaje">Clase del Personaje:</label>
+                    <select id="clase_personaje">
+                        <option value="guerrero">Guerrero</option>
+                        <option value="mago">Mago</option>
+                        <option value="clerigo">Clérigo</option>
+                        <option value="picaro">Pícaro</option>
+                        <option value="barbaro">Bárbaro</option>
+                        <option value="druida">Druida</option>
+                        <option value="paladin">Paladín</option>
+                        <option value="brujo">Brujo</option>
+                        <option value="bardo">Bardo</option>
+                        <option value="monje">Monje</option>
+                    </select>
+                </div>
+                
+                <button type="button" onclick="unirseSala()">⚔️ Unirse a la Aventura</button>
+            </form>
+        </div>
+        
+        <div class="ip-info">
+            <p>🌐 Para conectar desde otros dispositivos en tu red local:</p>
+            <p><strong>Dirección IP:</strong> <span id="ip-address">Cargando...</span>:8000</p>
+            <p><small>Todos los dispositivos deben estar en la misma red WiFi</small></p>
+        </div>
+    </div>
+
+    <script>
+        // Mostrar formulario específico
+        function mostrarFormulario(tipo) {
+            document.getElementById('form-crear').style.display = 'none';
+            document.getElementById('form-unirse').style.display = 'none';
+            
+            if (tipo === 'crear') {
+                document.getElementById('form-crear').style.display = 'block';
+            } else if (tipo === 'unirse') {
+                document.getElementById('form-unirse').style.display = 'block';
+            }
+        }
+        
+        // Unirse a sala existente
+        function unirseSala() {
+            const sala = document.getElementById('sala_existente').value;
+            const usuario = document.getElementById('nombre_jugador').value;
+            const personaje = document.getElementById('nombre_personaje').value || usuario;
+            const clase = document.getElementById('clase_personaje').value;
+            
+            if (sala && usuario) {
+                window.location.href = `/sala/${sala}/jugador/?usuario=${encodeURIComponent(usuario)}&personaje=${encodeURIComponent(personaje)}&clase=${clase}`;
+            } else {
+                alert('Por favor, completa el nombre de la sala y tu nombre');
+            }
+        }
+        
+        // Mostrar IP local
+        fetch('/ip/')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('ip-address').textContent = data.ip;
+            })
+            .catch(() => {
+                document.getElementById('ip-address').textContent = window.location.hostname;
+            });
+    </script>
+</body>
+</html>

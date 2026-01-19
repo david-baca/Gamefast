@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sala: {{ nombre_sala }}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #4a5568;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .status {
+            background: #48bb78;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 500px;
+        }
+        
+        .users-panel {
+            width: 30%;
+            background: #f7fafc;
+            border-right: 1px solid #e2e8f0;
+            padding: 20px;
+        }
+        
+        .users-panel h2 {
+            margin-top: 0;
+            color: #2d3748;
+            font-size: 1.2rem;
+        }
+        
+        .users-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .user-item {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #4299e1;
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-item::before {
+            content: "●";
+            color: #48bb78;
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .chat-panel {
+            width: 70%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            max-height: 400px;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 3px solid #4299e1;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .message-user {
+            font-weight: bold;
+            color: #2d3748;
+        }
+        
+        .message-time {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+        
+        .message-content {
+            color: #4a5568;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #mensaje {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        #mensaje:focus {
+            border-color: #4299e1;
+        }
+        
+        #enviar-btn {
+            padding: 12px 25px;
+            background: #4299e1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        
+        #enviar-btn:hover {
+            background: #3182ce;
+        }
+        
+        /* Estilos para móviles */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .users-panel, .chat-panel {
+                width: 100%;
+            }
+            
+            .users-panel {
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💬 Sala: <strong>{{ nombre_sala }}</strong></h1>
+            <div class="status">
+                <span id="connection-status">🟢 Conectado</span>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <!-- Panel de usuarios conectados -->
+            <div class="users-panel">
+                <h2>👥 Usuarios en línea (<span id="user-count">{{ usuarios_conectados|length }}</span>)</h2>
+                <ul class="users-list" id="usuarios-lista">
+                    {% for usuario in usuarios_conectados %}
+                    <li class="user-item" id="usuario-{{ usuario.usuario }}">
+                        {{ usuario.usuario }}
+                    </li>
+                    {% empty %}
+                    <li class="user-item">Solo tú estás aquí...</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <!-- Panel de chat -->
+            <div class="chat-panel">
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Los mensajes aparecerán aquí -->
+                    <div class="message system-message">
+                        <div class="message-content">
+                            ✅ Te has unido a la sala "{{ nombre_sala }}"
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="mensaje" placeholder="Escribe tu mensaje aquí..." autocomplete="off">
+                    <button id="enviar-btn" onclick="enviarMensaje()">Enviar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Obtener parámetros de la URL
+        const urlParams = new URLSearchParams(window.location.search);
+        let usuario = urlParams.get('usuario') || 'Anónimo';
+        const nombreSala = "{{ nombre_sala }}";
+        
+        // Configurar WebSocket
+        const wsScheme = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = wsScheme + '//' + window.location.host + '/ws/sala/' + nombreSala + '/?usuario=' + encodeURIComponent(usuario);
+        let socket = null;
+        
+        // Conectar WebSocket
+        function conectarWebSocket() {
+            socket = new WebSocket(wsUrl);
+            
+            socket.onopen = function() {
+                console.log('✅ WebSocket conectado');
+                document.getElementById('connection-status').textContent = '🟢 Conectado';
+                document.getElementById('connection-status').style.color = '#48bb78';
+            };
+            
+            socket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                
+                if (data.tipo === 'mensaje') {
+                    // Mostrar mensaje en el chat
+                    mostrarMensaje(data.usuario, data.mensaje);
+                } 
+                else if (data.tipo === 'presencia') {
+                    // Actualizar lista de usuarios
+                    if (data.accion === 'conectado') {
+                        agregarUsuario(data.usuario);
+                    } else if (data.accion === 'desconectado') {
+                        removerUsuario(data.usuario);
+                    }
+                }
+            };
+            
+            socket.onclose = function() {
+                console.log('❌ WebSocket desconectado');
+                document.getElementById('connection-status').textContent = '🔴 Desconectado';
+                document.getElementById('connection-status').style.color = '#f56565';
+                
+                // Intentar reconectar después de 3 segundos
+                setTimeout(conectarWebSocket, 3000);
+            };
+            
+            socket.onerror = function(error) {
+                console.error('❌ Error en WebSocket:', error);
+            };
+        }
+        
+        // Mostrar mensaje en el chat
+        function mostrarMensaje(usuario, mensaje) {
+            const chatMessages = document.getElementById('chat-messages');
+            const ahora = new Date();
+            const hora = ahora.getHours().toString().padStart(2, '0');
+            const minutos = ahora.getMinutes().toString().padStart(2, '0');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <span class="message-user">${usuario}</span>
+                    <span class="message-time">${hora}:${minutos}</span>
+                </div>
+                <div class="message-content">${mensaje}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Agregar usuario a la lista
+        function agregarUsuario(nombreUsuario) {
+            const lista = document.getElementById('usuarios-lista');
+            const itemId = 'usuario-' + nombreUsuario;
+            
+            // Si ya existe, no lo agregamos
+            if (document.getElementById(itemId)) return;
+            
+            const userItem = document.createElement('li');
+            userItem.className = 'user-item';
+            userItem.id = itemId;
+            userItem.textContent = nombreUsuario;
+            
+            lista.appendChild(userItem);
+            actualizarContador();
+        }
+        
+        // Remover usuario de la lista
+        function removerUsuario(nombreUsuario) {
+            const item = document.getElementById('usuario-' + nombreUsuario);
+            if (item) {
+                item.remove();
+                actualizarContador();
+            }
+        }
+        
+        // Actualizar contador de usuarios
+        function actualizarContador() {
+            const count = document.getElementById('usuarios-lista').children.length;
+            document.getElementById('user-count').textContent = count;
+        }
+        
+        // Enviar mensaje
+        function enviarMensaje() {
+            const input = document.getElementById('mensaje');
+            const mensaje = input.value.trim();
+            
+            if (mensaje && socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ 'mensaje': mensaje }));
+                
+                // Mostrar nuestro propio mensaje inmediatamente
+                mostrarMensaje(usuario, mensaje);
+                
+                input.value = '';
+                input.focus();
+            }
+        }
+        
+        // Enviar mensaje al presionar Enter
+        document.getElementById('mensaje').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                enviarMensaje();
+            }
+        });
+        
+        // Iniciar conexión cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            conectarWebSocket();
+            document.getElementById('mensaje').focus();
+        });
+    </script>
+</body>
+</html>
