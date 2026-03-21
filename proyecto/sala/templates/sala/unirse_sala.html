@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Unirse a Sala</title>
+</head>
+<body>
+    <h1>Unirse a Sala: {{ nombre_sala }}</h1>
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="usuario" placeholder="Tu nombre" required>
+        <input type="text" name="personaje" placeholder="Nombre del personaje">
+        <select name="clase">
+            <option value="guerrero">Guerrero</option>
+            <option value="mago">Mago</option>
+            <option value="clerigo">Clérigo</option>
+        </select>
+        <button type="submit">Unirse</button>
+    </form>
+    <a href="/">Volver</a>
+</body>
+</html>

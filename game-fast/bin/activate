@@ -35,7 +35,8 @@ deactivate () {
 # unset irrelevant variables
 deactivate nondestructive
 
-VIRTUAL_ENV=/home/david/Documentos/git/Personal/Game_fast/game-fast
+VIRTUAL_ENV=/var/waps/sitios-mik/Game_fast/game-fast/bin
+
 export VIRTUAL_ENV
 
 _OLD_VIRTUAL_PATH="$PATH"

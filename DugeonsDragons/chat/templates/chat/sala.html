@@ -1,0 +1,25 @@
+<div>
+    <h2>Sala: <span>{{room_name}}</span></h2>
+    <div id="chat">Esperando mensajes...</div>
+    <input id="inputMensaje" type="text">
+    <button id="btnEnviar">Enviar</button>
+</div>
+
+<script>
+let room_name = "{{room_name}}"
+
+// Conectar WebSocket
+let protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+const ws = new WebSocket(protocol + window.location.host + `/ws/room/${room_name}/`);
+
+ws.onmessage = function(e) {
+    const data = JSON.parse(e.data);
+    document.getElementById('chat').innerText = data.mensaje;
+};
+
+// Enviar mensaje usando el endpoint trigger
+document.getElementById('btnEnviar').onclick = function() {
+    const texto = document.getElementById('inputMensaje').value;
+    fetch(`/trigger/${room_name}/?mensaje=${encodeURIComponent(texto)}`);
+};
+</script>

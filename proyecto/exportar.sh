@@ -19,6 +19,6 @@ while IFS= read -r archivo; do
     cat "$archivo" >> "$SALIDA"
     echo -e "\n\n" >> "$SALIDA"
     COUNT=$((COUNT + 1))
-done < <(find "$RUTA" -type f \( -name "*.py" -o -name "*.html" \))
+done < <(find "$RUTA" -type f \( -name "*.py" -o -name "*.html" -o -name "*.css" -o -name "*.js" \))
 
 echo "✅ Archivos exportados: $COUNT"

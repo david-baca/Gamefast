@@ -1,0 +1,74 @@
+<div>
+    <h2> Sala de Estar</h2>
+
+    <div>
+    
+        <label for="pet-select">Selecciona una sala:</label>
+
+        <select name="pets" id="pet-select">
+            <option value="">--Please choose an option--</option>
+        </select>
+        <button id="btnConecta">Conectar</button>
+        
+    </div>
+
+    <div>
+        <h2> Crea tu Sala </h2>
+        <input id="inputNombreSala" type="text">
+        <button id="btnCrearSala">Crear Sala</button>
+    </div>
+</div>
+
+<script>
+    let room_name = "salas_global";
+    let protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+    const ws = new WebSocket(protocol + window.location.host + `/ws/room/${room_name}/`);
+
+
+    ws.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+
+        if (data.tipo === "salas") {
+            // Limpiar select
+            const select = document.getElementById('pet-select');
+            select.innerHTML = `<option value="">--Please choose an option--</option>`;
+
+            // Agregar todas las salas disponibles
+            for (const [nombre, cantidad] of Object.entries(data.salas)) {
+                const opt = document.createElement('option');
+                opt.value = nombre;
+                opt.innerText = `${nombre} (${cantidad} usuarios)`;
+                select.appendChild(opt);
+            }
+        } else if (data.tipo === "mensaje") {
+            document.getElementById('chat').innerText = data.mensaje;
+        }
+    };
+
+    // Botón de crear sala
+    document.getElementById('btnCrearSala').onclick = function() {
+        const nombre = document.getElementById('inputNombreSala').value;
+        if (!nombre) return;
+        // Django genera la URL "temporal" con 0
+        const base_url = "{% url 'sala' room_name='0' %}";  // ejemplo: "/sala/0/"
+        // Reemplazamos 0 por el nombre real de la sala
+        const url = base_url.replace('0', encodeURIComponent(nombre));
+        // Redirigir al usuario a la nueva sala
+        window.location.href = url;
+    };
+
+
+    // Botón de seleccionar sala
+    document.getElementById('btnConecta').onclick = function() {
+        const select = document.getElementById('pet-select');
+        const selected = select.value;
+        if (!selected) return;
+        room_name = selected;
+        // Enviar acción al WebSocket para unirse a la sala
+        ws.send(JSON.stringify({action: "unirse_sala", room: selected}));
+        // Opcional: redirigir a la vista de la sala usando Django URL
+        const base_url = "{% url 'sala' room_name='0' %}";
+        window.location.href = base_url.replace('0', encodeURIComponent(selected));
+    };
+
+</script>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>WebSocket Demo</title>
+</head>
+<body>
+  <h2>Chat WebSocket mínimo</h2>
+  <input id="mensaje" placeholder="Escribe algo">
+  <button onclick="enviar()">Enviar</button>
+  <ul id="chat"></ul>
+
+  <script>
+    // Conecta al WebSocket de ngrok
+    const socket = new WebSocket("wss://abcd1234.ngrok.io");
+
+    socket.onopen = () => console.log("Conectado al servidor WebSocket");
+
+    socket.onmessage = (event) => {
+      const li = document.createElement("li");
+      li.textContent = event.data;
+      document.getElementById("chat").appendChild(li);
+    };
+
+    function enviar() {
+      const msg = document.getElementById("mensaje").value;
+      socket.send(msg);
+      document.getElementById("mensaje").value = "";
+    }
+  </script>
+</body>
+</html>

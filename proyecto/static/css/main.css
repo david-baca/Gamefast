@@ -1,0 +1,80 @@
+/* Estilos principales del juego */
+
+/* Variables globales */
+:root {
+    --primary-color: #8B4513;
+    --secondary-color: #D2691E;
+    --danger-color: #DC2626;
+    --success-color: #10B981;
+    --info-color: #3B82F6;
+    --warning-color: #F59E0B;
+    --dark-color: #1a202c;
+    --light-color: #f8f9fa;
+}
+
+/* Estilos generales */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f5;
+}
+
+/* Barra de salud */
+.health-bar {
+    height: 25px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.health-fill {
+    height: 100%;
+    transition: width 0.5s ease;
+}
+
+.health-text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+/* Tarjetas de jugador */
+.player-card {
+    margin-bottom: 15px;
+    border: 2px solid #dee2e6;
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+
+.player-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Eventos */
+.event-item {
+    padding: 10px;
+    margin-bottom: 5px;
+    border-radius: 5px;
+    animation: fadeIn 0.5s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
