@@ -1,25 +1,91 @@
 <div>
-    <h2>Sala: <span>{{room_name}}</span></h2>
-    <div id="chat">Esperando mensajes...</div>
-    <input id="inputMensaje" type="text">
-    <button id="btnEnviar">Enviar</button>
+    <h2>Sala: <span id="room-name">{{room_name}}</span></h2>
+    <div>
+        <h3>Jugadores</h3>
+        <ul id="jugadores-lista"></ul>
+        <h3>Enemigos</h3>
+        <ul id="enemigos-lista"></ul>
+    </div>
+    <div id="log">
+        <h3>Eventos</h3>
+        <div id="eventos"></div>
+    </div>
+    <div>
+        <button id="btn-iniciar">Iniciar Partida</button>
+        <select id="objetivo-select"></select>
+        <button id="btn-atacar">Atacar</button>
+    </div>
 </div>
 
 <script>
-let room_name = "{{room_name}}"
-
-// Conectar WebSocket
+let room_name = "{{room_name}}";
 let protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
 const ws = new WebSocket(protocol + window.location.host + `/ws/room/${room_name}/`);
 
 ws.onmessage = function(e) {
     const data = JSON.parse(e.data);
-    document.getElementById('chat').innerText = data.mensaje;
+    if (data.tipo === "estado") {
+        actualizarEstado(data);
+    } else {
+        agregarEvento(data);
+    }
 };
 
-// Enviar mensaje usando el endpoint trigger
-document.getElementById('btnEnviar').onclick = function() {
-    const texto = document.getElementById('inputMensaje').value;
-    fetch(`/trigger/${room_name}/?mensaje=${encodeURIComponent(texto)}`);
+function actualizarEstado(estado) {
+    // Actualizar lista de jugadores
+    const jugadoresUl = document.getElementById('jugadores-lista');
+    jugadoresUl.innerHTML = '';
+    estado.jugadores.forEach(j => {
+        const li = document.createElement('li');
+        li.innerText = `${j.nombre}: ${j.vida}/${j.vida_max} HP`;
+        jugadoresUl.appendChild(li);
+    });
+
+    // Actualizar enemigos
+    const enemigosUl = document.getElementById('enemigos-lista');
+    enemigosUl.innerHTML = '';
+    estado.enemigos.forEach(e => {
+        const li = document.createElement('li');
+        li.innerText = `${e.nombre}: ${e.vida}/${e.vida_max} HP`;
+        enemigosUl.appendChild(li);
+    });
+
+    // Actualizar select de objetivos
+    const select = document.getElementById('objetivo-select');
+    select.innerHTML = '';
+    estado.enemigos.forEach(e => {
+        const opt = document.createElement('option');
+        opt.value = e.nombre;
+        opt.innerText = e.nombre;
+        select.appendChild(opt);
+    });
+}
+
+function agregarEvento(evento) {
+    const div = document.getElementById('eventos');
+    const p = document.createElement('p');
+    if (evento.tipo === 'ataque') {
+        p.innerText = `${evento.atacante} ataca a ${evento.objetivo} y causa ${evento.daño} de daño. Vida restante: ${evento.vida_restante}`;
+        if (evento.muerte) {
+            p.innerText += ` ¡${evento.objetivo} ha muerto! Recompensa: ${evento.recompensa_oro} de oro.`;
+        }
+    } else if (evento.error) {
+        p.innerText = `Error: ${evento.error}`;
+    } else {
+        p.innerText = JSON.stringify(evento);
+    }
+    div.appendChild(p);
+    div.scrollTop = div.scrollHeight;
+}
+
+document.getElementById('btn-iniciar').onclick = () => {
+    ws.send(JSON.stringify({action: 'iniciar_partida'}));
+};
+
+document.getElementById('btn-atacar').onclick = () => {
+    const objetivo = document.getElementById('objetivo-select').value;
+    if (objetivo) {
+        ws.send(JSON.stringify({action: 'atacar', objetivo: objetivo}));
+    }
 };
 </script>
